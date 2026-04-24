@@ -1,0 +1,170 @@
+/* prompt: google scripts: koostada funktsiooni, mis loeb lahtrid A1 ja B1,
+liidab neid kokku ja kirjutab tulemus C1 lahtrisse. */
+
+function liidaJaKirjuta() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  var a1 = sheet.getRange("A1").getValue();
+  var b1 = sheet.getRange("B1").getValue();
+  
+  var summa = a1 + b1;
+  
+  sheet.getRange("C1").setValue(summa);
+}
+
+/* prompt 2: lisa veel et funktsioon peab tagastama muutuja sum ja nimeks pane summa_atribuutidega mis sõltub kahest
+väärtusest, mitte lahtritest */
+
+function summa_atribuutidega(a, b) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var sum = a + b;
+  return sum;
+}
+
+/* prompt 3: kasuta faili url - 1zBk6SMZDwsTM3sNvA4xqEN73qcqVDCcfTsQFJutiua0 - ja kirjuta funktsiooni mis näitab
+logger'is failinimi ja lehenimi */
+
+function kuvaFailJaLeht() {
+  var fileId = "1zBk6SMZDwsTM3sNvA4xqEN73qcqVDCcfTsQFJutiua0";
+  
+  var ss = SpreadsheetApp.openById(fileId);
+  
+  var failiNimi = ss.getName();
+  var lehenimi = ss.getActiveSheet().getName();
+  
+  Logger.log("Faili nimi: " + failiNimi);
+  Logger.log("Lehe nimi: " + lehenimi);
+}
+
+/* prompt 4: lisa funktsioonile, et logger näitab teise lehenimi ka. */
+
+function kuvaFailJaLeht2() {
+  var fileId = "1zBk6SMZDwsTM3sNvA4xqEN73qcqVDCcfTsQFJutiua0";
+  
+  var ss = SpreadsheetApp.openById(fileId);
+  
+  var failiNimi = ss.getName();
+  var aktiivneLeht = ss.getActiveSheet().getName();
+  
+  var teineLeht = ss.getSheets()[1].getName(); // teine leht
+  
+  Logger.log("Faili nimi: " + failiNimi);
+  Logger.log("Aktiivne leht: " + aktiivneLeht);
+  Logger.log("Teine leht: " + teineLeht);
+}
+
+/* prompt 5: koosta funktsiooni, mis kuvab aktiivne lahtri aadress. */
+
+function kuvaAktiivneLahter() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var aktiivneLahter = sheet.getActiveCell().getA1Notation();
+  
+  Logger.log("Aktiivne lahter: " + aktiivneLahter);
+}
+
+/* prompt 6: funktsioon mis lisab tabelisse ülemine rida ja teine veerg. */
+
+function lisaRidaJaVeerg() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  sheet.insertRowBefore(1);   // lisab uue rea kõige üles (enne 1. rida)
+  sheet.insertColumnBefore(2); // lisab uue veeru enne B-veergu
+}
+
+/* prompt 7: kirjuta funktsioon mis kopeerib Andmed lehest nimega vorm lehesse nimega andmebaas.
+Andmebaas lehel iga kord lisatakse nagu uus rida */
+
+function kopeeriAndmed() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var vormLeht = ss.getSheetByName("vorm");
+  var andmebaasLeht = ss.getSheetByName("andmebaas");
+
+  // Võtame andmed (nt A2:D2 – muuda vastavalt vajadusele)
+  var andmed = vormLeht.getRange("A2:D2").getValues();
+
+  // Leiame järgmise tühja rea andmebaasis
+  var tyhiRida = andmebaasLeht.getLastRow() + 1;
+
+  // Lisame andmed uude ritta
+  andmebaasLeht.getRange(tyhiRida, 1, 1, andmed[0].length).setValues(andmed);
+}
+
+function lisaAlgAndmed() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  // Päis
+  var headers = ["Nimetus", "Hind", "Hind käibemaksuga"];
+  
+  // Andmed
+  var data = [
+    ["piim", 1.2, ""],
+    ["kommid", 2.5, ""],
+    ["Coca-Cola", 1, ""]
+  ];
+  
+  sheet.clear();
+  sheet.getRange(1, 1, 1, 3).setValues([headers]);
+  sheet.getRange(2, 1, data.length, 3).setValues(data);
+  
+  // Käibemaksu arvutus (Hind * 1.2)
+  for (var i = 2; i <= data.length + 1; i++) {
+    var hind = sheet.getRange(i, 2).getValue();
+    sheet.getRange(i, 3).setValue(hind * 1.2);
+  }
+}
+
+function kujundaTabel() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var range = sheet.getDataRange();
+  
+  range.setBorder(true, true, true, true, true, true);
+  sheet.getRange(1, 1, 1, range.getLastColumn()).setFontWeight("bold");
+}
+
+function lisaUusToode() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  var nimetus = Browser.inputBox("Sisesta toote nimetus:");
+  var hind = parseFloat(Browser.inputBox("Sisesta hind:"));
+  
+  var kmHind = hind * 1.2;
+  
+  sheet.appendRow([nimetus, hind, kmHind]);
+}
+
+function lisaKogusJaKokku() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  // Lisa uued veerud
+  sheet.getRange(1, 4).setValue("Kogus");
+  sheet.getRange(1, 5).setValue("Kokku");
+  
+  var lastRow = sheet.getLastRow();
+  
+  for (var i = 2; i <= lastRow; i++) {
+    var hind = sheet.getRange(i, 2).getValue();
+    var kogus = sheet.getRange(i, 4).getValue() || 1;
+    
+    sheet.getRange(i, 4).setValue(kogus);
+    sheet.getRange(i, 5).setValue(hind * kogus);
+  }
+}
+
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  
+  ui.createMenu("Minu funktsioonid")
+    .addItem("Lisa algandmed", "lisaAlgAndmed")
+    .addItem("Kujunda tabel", "kujundaTabel")
+    .addItem("Lisa uus toode", "lisaUusToode")
+    .addItem("Lisa kogus ja kokku", "lisaKogusJaKokku")
+    .addToUi();
+}
+
+function sorteeriHinnaJargi() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  
+  var range = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn());
+  range.sort({column: 2, ascending: true});
+}
